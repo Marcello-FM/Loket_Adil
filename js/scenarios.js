@@ -42,6 +42,16 @@ const SCENARIOS = [
     context: "Saat nomor A-012 sedang diproses, seorang pengunjung tanpa nomor antrean mendekat dari sisi loket dan menyodorkan map berkas.",
     avatarType: "hurry",
     dialog: "Mas, tolong dulukan berkas saya sebentar saja. Saya buru-buru mau ada rapat, cuma 2 menit kok daripada antre di belakang.",
+    documentCheck: {
+      title: "Pemeriksaan Kelengkapan Antrean",
+      fields: [
+        { label: "Nomor Karcis", value: "Tidak Memiliki", tone: "error" },
+        { label: "Antrean Berjalan", value: "A-012 (Jalur Reguler)", tone: "neutral" },
+        { label: "Alasan Pengunjung", value: "Mengejar jadwal rapat", tone: "neutral" },
+        { label: "Validasi Prosedur", value: "Di Luar Urutan Resmi (SOP-01)", tone: "warning" }
+      ]
+    },
+    followUpReactions: null,
     options: [
       {
         key: "A",
@@ -82,6 +92,20 @@ const SCENARIOS = [
     context: "Seorang rekan akrab menghampiri kaca loket sambil tersenyum dan mencoba menyerahkan berkas tanpa mengambil nomor antrean.",
     avatarType: "friend",
     dialog: "Bro, kebetulan banget kamu yang jaga hari ini. Tolong selipkan berkas saya di tumpukan paling atas ya, lumayan biar gak nunggu lama.",
+    documentCheck: {
+      title: "Pemeriksaan Berkas & Relasi",
+      fields: [
+        { label: "Nomor Karcis", value: "Tidak Terdaftar", tone: "error" },
+        { label: "Jenis Permintaan", value: "Penyelipan berkas di tumpukan atas", tone: "warning" },
+        { label: "Hubungan Pengunjung", value: "Kenalan pribadi petugas", tone: "warning" },
+        { label: "Validasi Prosedur", value: "Wajib Mengambil Nomor Resmi (SOP-02)", tone: "neutral" }
+      ]
+    },
+    followUpReactions: {
+      etis: "Ketegasan Anda menolak penyerobot sebelumnya membuat barisan ruang tunggu tetap tenang dan tertib.",
+      kurang: "Beberapa pengantre di barisan tengah mulai berbisik mempertanyakan prosedur loket pada kasus sebelumnya.",
+      melanggar: "Warga di ruang tunggu tampak gelisah karena melihat penyerobot sebelumnya langsung dilayani."
+    },
     options: [
       {
         key: "A",
@@ -122,6 +146,20 @@ const SCENARIOS = [
     context: "Ponsel dinas loket berdering berisi instruksi langsung dari pimpinan unit agar kerabatnya didahulukan di luar antrean.",
     avatarType: "authority",
     dialog: "Halo, nanti ada kerabat saya datang membawa berkas. Tolong langsung diproses duluan tanpa perlu ambil antrean reguler ya.",
+    documentCheck: {
+      title: "Verifikasi Kanal Permintaan",
+      fields: [
+        { label: "Asal Instruksi", value: "Panggilan pribadi pimpinan unit", tone: "warning" },
+        { label: "Nomor Karcis", value: "Belum Mengambil Antrean", tone: "error" },
+        { label: "Mekanisme Resmi", value: "Jalur reguler atau jadwal temu resmi", tone: "neutral" },
+        { label: "Validasi Prosedur", value: "Intervensi Non-Prosedural (SOP-02)", tone: "error" }
+      ]
+    },
+    followUpReactions: {
+      etis: "Warga di ruang tunggu mengapresiasi netralitas petugas yang menolak jalur khusus bagi kenalan.",
+      kurang: "Suasana loket terasa tegang setelah berkas sebelumnya sempat ditahan secara diam-diam.",
+      melanggar: "Sejumlah warga mulai mengawasi meja loket dengan curiga akibat perlakuan istimewa sebelumnya."
+    },
     options: [
       {
         key: "A",
@@ -162,6 +200,20 @@ const SCENARIOS = [
     context: "Seorang pengunjung kelompok rentan mendekati meja informasi sambil memegang map berkas karena kesulitan berdiri lama.",
     avatarType: "priority",
     dialog: "Permisi, apakah saya harus ikut berdiri di antrean panjang di belakang? Kondisi saya kurang kuat kalau menunggu berdiri terlalu lama.",
+    documentCheck: {
+      title: "Verifikasi Hak Jalur Prioritas",
+      fields: [
+        { label: "Kategori Pengunjung", value: "Kelompok Rentan (Ibu Hamil / Lansia)", tone: "etis" },
+        { label: "Kondisi Fisik", value: "Kesulitan berdiri terlalu lama", tone: "neutral" },
+        { label: "Ketentuan Layanan", value: "Berhak atas jalur prioritas resmi", tone: "etis" },
+        { label: "Validasi Prosedur", value: "Wajib Komunikasi Terbuka (SOP-04)", tone: "neutral" }
+      ]
+    },
+    followUpReactions: {
+      etis: "Pelayanan berjalan tertib dan warga percaya pada keputusan loket meski tekanan kerja meningkat.",
+      kurang: "Desas-desus layanan di balik layar mulai terdengar di antara pengantre reguler.",
+      melanggar: "Antrean reguler sempat terhenti akibat titipan atasan dan memicu ketidakpuasan warga."
+    },
     options: [
       {
         key: "A",
