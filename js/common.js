@@ -1,5 +1,88 @@
 const STORAGE_KEY = "loket_adil_shift_result";
+const SOUND_KEY = "loket_adil_sound";
 let sopDrawerOpen = false;
+let audioCtx = null;
+
+function isSoundEnabled() {
+  return sessionStorage.getItem(SOUND_KEY) !== "off";
+}
+
+function setSoundEnabled(enabled) {
+  sessionStorage.setItem(SOUND_KEY, enabled ? "on" : "off");
+  updateSoundButton();
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById("btn-toggle-sound");
+  if (!btn) {
+    return;
+  }
+  const active = isSoundEnabled();
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+  btn.querySelector("span").textContent = active ? "Suara: Aktif" : "Suara: Bisu";
+}
+
+function getAudioContext() {
+  if (!isSoundEnabled()) {
+    return null;
+  }
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtor) {
+    return null;
+  }
+  if (!audioCtx) {
+    audioCtx = new AudioCtor();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, startOffset, duration, volume, waveType) {
+  const ctx = getAudioContext();
+  if (!ctx) {
+    return;
+  }
+  try {
+    const startTime = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = waveType || "sine";
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+  } catch (error) {
+    return;
+  }
+}
+
+function playBellSound() {
+  playTone(784, 0, 0.22, 0.05, "sine");
+  playTone(659.25, 0.16, 0.34, 0.05, "sine");
+}
+
+function playClickSound() {
+  playTone(520, 0, 0.06, 0.025, "triangle");
+}
+
+function playEvaluationSound(statusType) {
+  if (statusType === "etis") {
+    playTone(587.33, 0, 0.14, 0.04, "sine");
+    playTone(880, 0.11, 0.24, 0.045, "sine");
+    return;
+  }
+  if (statusType === "kurang") {
+    playTone(440, 0, 0.18, 0.035, "triangle");
+    return;
+  }
+  playTone(293.66, 0, 0.22, 0.04, "triangle");
+}
 
 function formatDelta(value) {
   if (value > 0) {
@@ -88,6 +171,7 @@ function openSopDrawer() {
   if (!drawerEl) {
     return;
   }
+  playClickSound();
   sopDrawerOpen = true;
   drawerEl.hidden = false;
   if (closeBtn) {
@@ -106,8 +190,20 @@ function closeSopDrawer() {
 
 function initCommon() {
   renderSopDrawer();
+  updateSoundButton();
   updateWibClock();
   setInterval(updateWibClock, 1000);
+
+  const btnToggleSound = document.getElementById("btn-toggle-sound");
+  if (btnToggleSound) {
+    btnToggleSound.addEventListener("click", function () {
+      const nextState = !isSoundEnabled();
+      setSoundEnabled(nextState);
+      if (nextState) {
+        playClickSound();
+      }
+    });
+  }
 
   const openTriggers = [
     document.getElementById("btn-open-sop-header"),
@@ -143,7 +239,10 @@ function initCommon() {
   if (btnStartShift) {
     btnStartShift.addEventListener("click", function () {
       clearShiftStorage();
-      window.location.href = "gameplay.html";
+      playBellSound();
+      setTimeout(function () {
+        window.location.href = "gameplay.html";
+      }, 180);
     });
   }
 
