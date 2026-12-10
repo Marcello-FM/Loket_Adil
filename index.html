@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loket Adil — Simulasi Etika Profesi Pelayanan Publik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="global-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+              <path d="M3 10h18"></path>
+              <path d="M8 20h8"></path>
+              <path d="M12 18v2"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">MEJA TUGAS LOKET</span>
+            <span class="brand-divider" aria-hidden="true">|</span>
+            <span class="brand-subtitle">Unit Pelayanan Administrasi Terpadu</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="clock-pill" aria-label="Jam operasional WIB">
+            <span id="wib-clock" class="mono">00:00:00 WIB</span>
+          </div>
+          <button type="button" id="btn-open-sop-header" class="btn btn-secondary btn-sm">
+            <span>Panduan SOP</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <section id="screen-start" class="screen is-active" aria-labelledby="start-title">
+        <div class="start-layout">
+          <div class="start-hero">
+            <p class="hero-kicker mono">LOKET 01 — SIMULASI ETIKA PROFESI</p>
+            <h1 id="start-title" class="hero-title">Loket Adil</h1>
+            <p class="hero-description">
+              Anda bertugas sebagai petugas loket pelayanan publik yang bertanggung jawab menjaga ketertiban serta keadilan urutan antrean bagi seluruh warga. Di tengah tekanan sosial nyata—mulai dari pengunjung terburu-buru, kenalan dekat, hingga titipan atasan—setiap keputusan Anda menentukan integritas layanan dan kepercayaan masyarakat.
+            </p>
+            <div class="hero-cta-group">
+              <button type="button" id="btn-start-shift" class="btn btn-primary btn-lg">
+                <span>Buka Loket &amp; Mulai Bertugas</span>
+              </button>
+              <button type="button" id="btn-open-sop-start" class="btn btn-secondary btn-lg">
+                <span>Baca SOP Pelayanan</span>
+              </button>
+            </div>
+            <div class="hero-meta-strip">
+              <span class="meta-item"><strong class="mono">04</strong> Kasus Dilema Antrean</span>
+              <span class="meta-item"><strong class="mono">03</strong> Indikator Evaluasi Langsung</span>
+              <span class="meta-item">Pintasan Keputusan <span class="kbd-inline mono">A</span> <span class="kbd-inline mono">B</span> <span class="kbd-inline mono">C</span></span>
+            </div>
+          </div>
+
+          <div class="ticket-card" aria-label="Pratinjau Karcis Antrean Layanan">
+            <div class="ticket-header">
+              <span class="mono">KARCIS ANTREAN LAYANAN</span>
+              <span class="mono ticket-loket-label">LOKET 01</span>
+            </div>
+
+            <div class="ticket-queue-section">
+              <div class="ticket-queue-left">
+                <span class="micro-label mono">NO. ANTREAN A-001</span>
+                <div class="ticket-big-number mono">A-001</div>
+              </div>
+              <div class="ticket-queue-right">
+                <span class="ready-badge mono">SIAP PANGGIL</span>
+                <span class="micro-sub mono">UNIT PELAYANAN TERPADU</span>
+              </div>
+            </div>
+
+            <div class="ticket-tear-line" aria-hidden="true"></div>
+
+            <div class="ticket-metrics-section">
+              <p class="ticket-note">Harap menunggu panggilan sesuai urutan resmi.</p>
+              <div class="ticket-metrics-header">
+                <span class="micro-label mono">INDIKATOR PEMANTAUAN SHIFT</span>
+                <span class="micro-label mono">NILAI AWAL</span>
+              </div>
+
+              <div class="preview-metric-list">
+                <div class="preview-metric-item">
+                  <div class="preview-metric-top">
+                    <span class="metric-name">Keadilan</span>
+                    <span class="metric-value mono">50 / 100</span>
+                  </div>
+                  <div class="progress-track progress-track-sm">
+                    <div class="progress-fill fill-keadilan" style="width: 50%"></div>
+                  </div>
+                  <p class="metric-caption">Konsistensi menjaga hak antrean warga sesuai prosedur resmi.</p>
+                </div>
+
+                <div class="preview-metric-item">
+                  <div class="preview-metric-top">
+                    <span class="metric-name">Kepercayaan Masyarakat</span>
+                    <span class="metric-value mono">50 / 100</span>
+                  </div>
+                  <div class="progress-track progress-track-sm">
+                    <div class="progress-fill fill-kepercayaan" style="width: 50%"></div>
+                  </div>
+                  <p class="metric-caption">Keyakinan publik terhadap transparansi dan netralitas petugas.</p>
+                </div>
+
+                <div class="preview-metric-item">
+                  <div class="preview-metric-top">
+                    <span class="metric-name">Tingkat Tekanan</span>
+                    <span class="metric-value mono">20 / 100</span>
+                  </div>
+                  <div class="progress-track progress-track-sm">
+                    <div class="progress-fill fill-tekanan" style="width: 20%"></div>
+                  </div>
+                  <p class="metric-caption">Beban desakan sosial di loket (angka lebih tinggi berarti tekanan lebih besar).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="screen-footer">
+          <p>Kelompok 1 — Dwi Maysi Wulandari (221401002), Marcello Frans Mardohae Pakpahan (241401104), Octho Rivaldo Sinaga (241401122)</p>
+          <span class="mono footer-tag">ETIKA PROFESI — LOKET ADIL</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div id="sop-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="sop-drawer-title" hidden>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-header-main">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="mono micro-label">DOKUMEN ACUAN SOP-LP-01</span>
+            <h2 id="sop-drawer-title" class="drawer-title">Panduan SOP &amp; Prinsip Etika Loket</h2>
+          </div>
+        </div>
+        <button type="button" id="btn-close-sop" class="icon-close-btn" aria-label="Tutup panduan SOP">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <p class="drawer-intro">
+          Pedoman resmi pengambilan keputusan bagi petugas loket pelayanan publik dalam menjaga ketertiban, keadilan antrean, dan kepercayaan masyarakat.
+        </p>
+        <div id="sop-principles-list" class="sop-list"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <span class="mono micro-label">TEKAN ESC UNTUK MENUTUP</span>
+        <button type="button" id="btn-close-sop-footer" class="btn btn-secondary btn-sm">Tutup Panduan</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/scenarios.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>
