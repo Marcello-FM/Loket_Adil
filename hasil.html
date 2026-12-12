@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Akhir Shift — Loket Adil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="global-header">
+      <div class="header-inner">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+              <path d="M3 10h18"></path>
+              <path d="M8 20h8"></path>
+              <path d="M12 18v2"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">MEJA TUGAS LOKET</span>
+            <span class="brand-divider" aria-hidden="true">|</span>
+            <span class="brand-subtitle">Unit Pelayanan Administrasi Terpadu</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="clock-pill" aria-label="Jam operasional WIB">
+            <span id="wib-clock" class="mono">00:00:00 WIB</span>
+          </div>
+          <button type="button" id="btn-toggle-sound" class="btn btn-secondary btn-sm mono" aria-pressed="true">
+            <span>Suara: Aktif</span>
+          </button>
+          <button type="button" id="btn-open-sop-header" class="btn btn-secondary btn-sm">
+            <span>Panduan SOP</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <section id="screen-report" class="screen is-active" aria-label="Laporan Akhir Shift">
+        <div class="report-layout">
+          <div class="report-summary-card">
+            <div class="report-summary-left">
+              <div class="report-eyebrow-row">
+                <span class="mono micro-label">HASIL EVALUASI AKHIR</span>
+                <span id="report-predicate-badge" class="status-pill">PREDIKAT PETUGAS</span>
+              </div>
+              <h1 id="report-predicate-title" class="report-predicate-title">Petugas Teladan</h1>
+              <div class="final-score-row">
+                <span class="final-score-label">Skor Akhir Evaluasi</span>
+                <span id="report-final-score" class="final-score-value mono">0 / 100</span>
+              </div>
+              <p id="report-predicate-desc" class="report-predicate-desc"></p>
+
+              <div class="pressure-analysis-note">
+                <div class="pressure-analysis-title mono">ANALISIS TEKANAN KERJA</div>
+                <p id="report-pressure-analysis" class="pressure-analysis-text"></p>
+              </div>
+            </div>
+
+            <div class="report-summary-right">
+              <div class="report-metrics-list">
+                <div class="report-metric-item">
+                  <div class="report-metric-top">
+                    <span class="metric-name">Keadilan</span>
+                    <div class="report-metric-nums mono">
+                      <span class="initial-ref">Awal 50</span>
+                      <strong id="report-val-keadilan">50 / 100</strong>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div id="report-bar-keadilan" class="progress-fill fill-keadilan" style="width: 50%"></div>
+                  </div>
+                </div>
+
+                <div class="report-metric-item">
+                  <div class="report-metric-top">
+                    <span class="metric-name">Kepercayaan Masyarakat</span>
+                    <div class="report-metric-nums mono">
+                      <span class="initial-ref">Awal 50</span>
+                      <strong id="report-val-kepercayaan">50 / 100</strong>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div id="report-bar-kepercayaan" class="progress-fill fill-kepercayaan" style="width: 50%"></div>
+                  </div>
+                </div>
+
+                <div class="report-metric-item">
+                  <div class="report-metric-top">
+                    <div class="hud-label-wrap">
+                      <span class="metric-name">Tingkat Tekanan</span>
+                      <span id="report-pressure-warning" class="pressure-badge" hidden>Tekanan Tinggi</span>
+                    </div>
+                    <div class="report-metric-nums mono">
+                      <span class="initial-ref">Awal 20</span>
+                      <strong id="report-val-tekanan">20 / 100</strong>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div id="report-bar-tekanan" class="progress-fill fill-tekanan" style="width: 20%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="report-actions">
+                <button type="button" id="btn-restart-shift" class="btn btn-primary">
+                  <span>Ulangi Shift</span>
+                </button>
+                <button type="button" id="btn-print-report" class="btn btn-secondary">
+                  <span>Cetak Laporan</span>
+                </button>
+                <button type="button" id="btn-open-sop-report" class="btn btn-secondary">
+                  <span>Tinjau Prinsip Etika</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="audit-card">
+            <div class="panel-strip">
+              <span class="mono">LOG AUDIT KEPUTUSAN (4 KASUS LAYANAN)</span>
+              <span class="mono panel-strip-right">REKAMAN TINDAKAN LOKET 01</span>
+            </div>
+            <div id="report-audit-list" class="audit-list"></div>
+          </div>
+        </div>
+
+        <footer class="screen-footer">
+          <p>Kelompok 1 — Dwi Maysi Wulandari (221401002), Marcello Frans Mardohae Pakpahan (241401104), Octho Rivaldo Sinaga (241401122)</p>
+          <span class="mono footer-tag">SIMULASI ETIKA PROFESI — SELESAI</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <div id="sop-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="sop-drawer-title" hidden>
+    <aside class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-header-main">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="mono micro-label">DOKUMEN ACUAN SOP-LP-01</span>
+            <h2 id="sop-drawer-title" class="drawer-title">Panduan SOP &amp; Prinsip Etika Loket</h2>
+          </div>
+        </div>
+        <button type="button" id="btn-close-sop" class="icon-close-btn" aria-label="Tutup panduan SOP">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <p class="drawer-intro">
+          Pedoman resmi pengambilan keputusan bagi petugas loket pelayanan publik dalam menjaga ketertiban, keadilan antrean, dan kepercayaan masyarakat.
+        </p>
+        <div id="sop-principles-list" class="sop-list"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <span class="mono micro-label">TEKAN ESC UNTUK MENUTUP</span>
+        <button type="button" id="btn-close-sop-footer" class="btn btn-secondary btn-sm">Tutup Panduan</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/scenarios.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/hasil.js"></script>
+</body>
+</html>
