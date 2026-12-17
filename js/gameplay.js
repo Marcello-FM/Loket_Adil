@@ -1,8 +1,13 @@
 const gameState = {
+  shiftId: null,
+  scenarios: [],
   currentIndex: 0,
+  pendingNextIndex: 0,
+  pendingCompleted: false,
   metrics: { ...INITIAL_METRICS },
-  auditLog: [],
+  lastStatusType: null,
   isModalOpen: false,
+  isSubmitting: false,
   activeTab: "dialog",
   docVerified: false
 };
@@ -51,10 +56,6 @@ const gameElements = {
   modalPrinciples: document.getElementById("modal-principles"),
   btnNextCase: document.getElementById("btn-next-case")
 };
-
-function clampScore(value) {
-  return Math.max(0, Math.min(100, value));
-}
 
 function getVisitorAvatarSvg(avatarType) {
   if (avatarType === "hurry") {
@@ -140,7 +141,11 @@ function renderDocumentSheet(scenario) {
 }
 
 function renderScenario() {
-  const scenario = SCENARIOS[gameState.currentIndex];
+  const scenario = gameState.scenarios[gameState.currentIndex];
+  if (!scenario) {
+    return;
+  }
+
   gameState.docVerified = false;
   gameElements.docVerifyTag.textContent = "Belum Dicek";
   gameElements.docVerifyTag.classList.remove("is-verified");
@@ -158,9 +163,8 @@ function renderScenario() {
   gameElements.gameTranscriptRef.textContent = "ANTREAN " + scenario.queueNumber;
   gameElements.gameDialog.textContent = '"' + scenario.dialog + '"';
 
-  if (gameState.auditLog.length > 0 && scenario.followUpReactions) {
-    const prevEntry = gameState.auditLog[gameState.auditLog.length - 1];
-    const reactionText = scenario.followUpReactions[prevEntry.statusType];
+  if (gameState.lastStatusType && scenario.followUpReactions) {
+    const reactionText = scenario.followUpReactions[gameState.lastStatusType];
     if (reactionText) {
       gameElements.gameFollowupText.textContent = reactionText;
       gameElements.gameFollowupNote.hidden = false;
@@ -203,33 +207,32 @@ function applyDeltaText(element, delta, invertTone) {
   element.classList.add(delta > 0 ? "delta-pos" : "delta-neg");
 }
 
-function openEvaluationModal(scenario, option) {
+function openEvaluationModal(scenario, evaluation, isLastCase) {
   gameState.isModalOpen = true;
   const casePad = String(scenario.id).padStart(2, "0");
   gameElements.modalCaseMeta.textContent = "KASUS " + casePad + " / 04 (" + scenario.queueNumber + ")";
-  gameElements.modalKeyBadge.textContent = "KEPUTUSAN " + option.key;
+  gameElements.modalKeyBadge.textContent = "KEPUTUSAN " + evaluation.key;
   gameElements.modalCaseSubtitle.textContent = "Penilaian Tindakan Petugas — " + scenario.tag;
 
-  gameElements.modalStatusBadge.textContent = option.status;
-  gameElements.modalStatusBadge.className = "status-pill " + getStatusClass(option.statusType);
+  gameElements.modalStatusBadge.textContent = evaluation.status;
+  gameElements.modalStatusBadge.className = "status-pill " + getStatusClass(evaluation.statusType);
 
-  applyDeltaText(gameElements.modalDeltaKeadilan, option.deltas.keadilan, false);
-  applyDeltaText(gameElements.modalDeltaKepercayaan, option.deltas.kepercayaan, false);
-  applyDeltaText(gameElements.modalDeltaTekanan, option.deltas.tekanan, true);
+  applyDeltaText(gameElements.modalDeltaKeadilan, evaluation.deltas.keadilan, false);
+  applyDeltaText(gameElements.modalDeltaKepercayaan, evaluation.deltas.kepercayaan, false);
+  applyDeltaText(gameElements.modalDeltaTekanan, evaluation.deltas.tekanan, true);
 
   gameElements.modalChosenBox.innerHTML =
-    '<strong class="mono">[' + option.key + "]</strong> " + option.text;
-  gameElements.modalExplanation.textContent = option.explanation;
+    '<strong class="mono">[' + evaluation.key + "]</strong> " + evaluation.text;
+  gameElements.modalExplanation.textContent = evaluation.explanation;
 
   gameElements.modalPrinciples.innerHTML = "";
-  option.principles.forEach(function (principle) {
+  evaluation.principles.forEach(function (principle) {
     const tag = document.createElement("span");
     tag.className = "principle-tag";
     tag.textContent = principle;
     gameElements.modalPrinciples.appendChild(tag);
   });
 
-  const isLastCase = gameState.currentIndex === SCENARIOS.length - 1;
   gameElements.btnNextCase.textContent = isLastCase
     ? "Lihat Evaluasi Akhir"
     : "Panggil Antrean Berikutnya";
@@ -243,43 +246,68 @@ function closeEvaluationModal() {
   gameElements.evalModal.hidden = true;
 }
 
-function handleOptionSelect(key) {
-  if (gameState.isModalOpen || isSopDrawerOpen()) {
+function setOptionCardsDisabled(disabled) {
+  const cards = gameElements.optionsList.querySelectorAll(".option-card");
+  cards.forEach(function (card) {
+    card.disabled = disabled;
+  });
+}
+
+async function handleOptionSelect(key) {
+  if (gameState.isModalOpen || isSopDrawerOpen() || gameState.isSubmitting || gameState.scenarios.length === 0) {
     return;
   }
 
-  const scenario = SCENARIOS[gameState.currentIndex];
-  const chosen = scenario.options.find(function (opt) {
+  const scenario = gameState.scenarios[gameState.currentIndex];
+  const exists = scenario.options.some(function (opt) {
     return opt.key === key;
   });
 
-  if (!chosen) {
+  if (!exists) {
     return;
   }
+
+  gameState.isSubmitting = true;
+  setOptionCardsDisabled(true);
 
   const cards = gameElements.optionsList.querySelectorAll(".option-card");
   cards.forEach(function (card) {
     card.classList.toggle("is-selected", card.dataset.key === key);
   });
 
-  gameState.metrics.keadilan = clampScore(gameState.metrics.keadilan + chosen.deltas.keadilan);
-  gameState.metrics.kepercayaan = clampScore(gameState.metrics.kepercayaan + chosen.deltas.kepercayaan);
-  gameState.metrics.tekanan = clampScore(gameState.metrics.tekanan + chosen.deltas.tekanan);
+  try {
+    const response = await fetch("/api/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shiftId: gameState.shiftId,
+        scenarioId: scenario.id,
+        optionKey: key
+      })
+    });
 
-  gameState.auditLog.push({
-    queueNumber: scenario.queueNumber,
-    tag: scenario.tag,
-    visitorTitle: scenario.visitorTitle,
-    optionKey: chosen.key,
-    optionText: chosen.text,
-    deltas: chosen.deltas,
-    status: chosen.status,
-    statusType: chosen.statusType
-  });
+    if (!response.ok) {
+      throw new Error("Evaluasi server gagal.");
+    }
 
-  playEvaluationSound(chosen.statusType);
-  updateHud();
-  openEvaluationModal(scenario, chosen);
+    const result = await response.json();
+    gameState.metrics = result.metrics;
+    gameState.lastStatusType = result.evaluation.statusType;
+    gameState.pendingNextIndex = result.currentIndex;
+    gameState.pendingCompleted = result.completed;
+
+    playEvaluationSound(result.evaluation.statusType);
+    updateHud();
+    openEvaluationModal(scenario, result.evaluation, result.isLastCase);
+  } catch (error) {
+    setOptionCardsDisabled(false);
+    cards.forEach(function (card) {
+      card.classList.remove("is-selected");
+    });
+    window.alert("Gagal mengirim keputusan ke server. Silakan coba lagi.");
+  } finally {
+    gameState.isSubmitting = false;
+  }
 }
 
 function advanceAfterModal() {
@@ -287,30 +315,18 @@ function advanceAfterModal() {
     return;
   }
   closeEvaluationModal();
-  if (gameState.currentIndex < SCENARIOS.length - 1) {
+  if (!gameState.pendingCompleted) {
     playBellSound();
-    gameState.currentIndex += 1;
+    gameState.currentIndex = gameState.pendingNextIndex;
     renderScenario();
   } else {
-    const violationCount = gameState.auditLog.filter(function (entry) {
-      return entry.status === "Melanggar Etika";
-    }).length;
-
-    saveShiftResult({
-      keadilan: gameState.metrics.keadilan,
-      kepercayaan: gameState.metrics.kepercayaan,
-      tekanan: gameState.metrics.tekanan,
-      violationCount: violationCount,
-      auditLog: gameState.auditLog
-    });
-
     playClickSound();
-    window.location.href = "hasil.html";
+    window.location.href = "hasil.html?shiftId=" + encodeURIComponent(gameState.shiftId);
   }
 }
 
 function handleGameplayKeydown(event) {
-  if (isSopDrawerOpen()) {
+  if (isSopDrawerOpen() || gameState.isSubmitting) {
     return;
   }
 
@@ -329,9 +345,8 @@ function handleGameplayKeydown(event) {
   }
 }
 
-function initGameplay() {
-  clearShiftStorage();
-  renderScenario();
+async function initGameplay() {
+  gameElements.gameDialog.textContent = "Memuat skenario layanan dari server...";
 
   gameElements.tabDialog.addEventListener("click", function () {
     playClickSound();
@@ -344,6 +359,47 @@ function initGameplay() {
 
   gameElements.btnNextCase.addEventListener("click", advanceAfterModal);
   document.addEventListener("keydown", handleGameplayKeydown);
+
+  try {
+    let shiftId = resolveShiftId();
+    if (!shiftId) {
+      const created = await createServerShift();
+      shiftId = created.shiftId;
+    }
+
+    let response = await fetch("/api/scenarios?shiftId=" + encodeURIComponent(shiftId));
+    if (response.status === 404) {
+      const recreated = await createServerShift();
+      shiftId = recreated.shiftId;
+      response = await fetch("/api/scenarios?shiftId=" + encodeURIComponent(shiftId));
+    }
+
+    if (!response.ok) {
+      throw new Error("Gagal memuat skenario dari server.");
+    }
+
+    const payload = await response.json();
+    if (payload.shift && payload.shift.completed) {
+      window.location.replace("hasil.html?shiftId=" + encodeURIComponent(shiftId));
+      return;
+    }
+
+    gameState.shiftId = shiftId;
+    gameState.scenarios = payload.scenarios;
+    if (payload.shift) {
+      gameState.metrics = payload.shift.metrics;
+      gameState.currentIndex = payload.shift.currentIndex;
+      gameState.lastStatusType = payload.shift.lastStatusType;
+    }
+
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("shiftId", shiftId);
+    window.history.replaceState({}, "", nextUrl.toString());
+
+    renderScenario();
+  } catch (error) {
+    gameElements.gameDialog.textContent = "Gagal terhubung ke server. Muat ulang halaman atau buka lewat URL deployment.";
+  }
 }
 
 initGameplay();

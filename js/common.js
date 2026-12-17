@@ -1,4 +1,4 @@
-const STORAGE_KEY = "loket_adil_shift_result";
+const SHIFT_ID_KEY = "loket_adil_shift_id";
 const SOUND_KEY = "loket_adil_sound";
 let sopDrawerOpen = false;
 let audioCtx = null;
@@ -101,28 +101,39 @@ function getStatusClass(statusType) {
   return "status-melanggar";
 }
 
-function clearShiftStorage() {
-  sessionStorage.removeItem(STORAGE_KEY);
+function getActiveShiftId() {
+  return sessionStorage.getItem(SHIFT_ID_KEY);
 }
 
-function saveShiftResult(payload) {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+function setActiveShiftId(shiftId) {
+  sessionStorage.setItem(SHIFT_ID_KEY, shiftId);
 }
 
-function loadShiftResult() {
-  const raw = sessionStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    return null;
+function clearActiveShiftId() {
+  sessionStorage.removeItem(SHIFT_ID_KEY);
+}
+
+function resolveShiftId() {
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = params.get("shiftId");
+  if (fromUrl) {
+    setActiveShiftId(fromUrl);
+    return fromUrl;
   }
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.auditLog) || parsed.auditLog.length === 0) {
-      return null;
-    }
-    return parsed;
-  } catch (error) {
-    return null;
+  return getActiveShiftId();
+}
+
+async function createServerShift() {
+  const response = await fetch("/api/shifts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" }
+  });
+  if (!response.ok) {
+    throw new Error("Gagal membuat sesi shift di server.");
   }
+  const data = await response.json();
+  setActiveShiftId(data.shiftId);
+  return data;
 }
 
 function updateWibClock() {
@@ -237,12 +248,30 @@ function initCommon() {
 
   const btnStartShift = document.getElementById("btn-start-shift");
   if (btnStartShift) {
-    btnStartShift.addEventListener("click", function () {
-      clearShiftStorage();
-      playBellSound();
-      setTimeout(function () {
-        window.location.href = "gameplay.html";
-      }, 180);
+    btnStartShift.addEventListener("click", async function () {
+      if (btnStartShift.disabled) {
+        return;
+      }
+      btnStartShift.disabled = true;
+      const labelSpan = btnStartShift.querySelector("span");
+      const originalText = labelSpan ? labelSpan.textContent : "";
+      if (labelSpan) {
+        labelSpan.textContent = "Membuka Loket...";
+      }
+      try {
+        clearActiveShiftId();
+        const created = await createServerShift();
+        playBellSound();
+        setTimeout(function () {
+          window.location.href = "gameplay.html?shiftId=" + encodeURIComponent(created.shiftId);
+        }, 180);
+      } catch (error) {
+        btnStartShift.disabled = false;
+        if (labelSpan) {
+          labelSpan.textContent = originalText;
+        }
+        window.alert("Gagal terhubung ke server Loket Adil. Silakan coba lagi.");
+      }
     });
   }
 

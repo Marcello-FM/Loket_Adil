@@ -52,7 +52,9 @@ function getPressureAnalysis(tekanan, keadilan) {
 }
 
 function renderReport(data) {
-  const finalScore = Math.round((data.keadilan + data.kepercayaan) / 2);
+  const finalScore = Number.isFinite(data.finalScore)
+    ? data.finalScore
+    : Math.round((data.keadilan + data.kepercayaan) / 2);
   const violationCount = Number.isFinite(data.violationCount)
     ? data.violationCount
     : data.auditLog.filter(function (entry) {
@@ -98,21 +100,44 @@ function renderReport(data) {
   });
 }
 
-function initHasil() {
-  const resultData = loadShiftResult();
-  if (!resultData) {
+async function initHasil() {
+  const shiftId = resolveShiftId();
+  if (!shiftId) {
     window.location.replace("index.html");
     return;
   }
 
-  renderReport(resultData);
+  try {
+    const response = await fetch("/api/shifts?shiftId=" + encodeURIComponent(shiftId));
+    if (!response.ok) {
+      clearActiveShiftId();
+      window.location.replace("index.html");
+      return;
+    }
 
-  hasilElements.btnRestartShift.addEventListener("click", function () {
-    clearShiftStorage();
-    playBellSound();
-    setTimeout(function () {
-      window.location.href = "gameplay.html";
-    }, 180);
+    const resultData = await response.json();
+    renderReport(resultData);
+  } catch (error) {
+    window.location.replace("index.html");
+    return;
+  }
+
+  hasilElements.btnRestartShift.addEventListener("click", async function () {
+    if (hasilElements.btnRestartShift.disabled) {
+      return;
+    }
+    hasilElements.btnRestartShift.disabled = true;
+    try {
+      clearActiveShiftId();
+      const created = await createServerShift();
+      playBellSound();
+      setTimeout(function () {
+        window.location.href = "gameplay.html?shiftId=" + encodeURIComponent(created.shiftId);
+      }, 180);
+    } catch (error) {
+      hasilElements.btnRestartShift.disabled = false;
+      window.alert("Gagal memulai ulang shift di server. Silakan coba lagi.");
+    }
   });
 
   if (hasilElements.btnPrintReport) {
