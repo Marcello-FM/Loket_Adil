@@ -1264,10 +1264,12 @@ body {
 .modal-card {
   width: 100%;
   max-width: 620px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-blue);
   border-radius: 12px;
-  overflow: hidden;
 }
 
 .modal-body {
@@ -1421,6 +1423,8 @@ body {
   width: 100%;
   max-width: 460px;
   height: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
   background-color: var(--bg-surface);
   border-left: 1px solid var(--border-blue);
   display: flex;
@@ -1576,6 +1580,17 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .hud-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .hud-status-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .hud-metrics-grid {
     width: 100%;
   }
@@ -1589,29 +1604,193 @@ body {
   .audit-deltas {
     grid-column: 1 / -1;
   }
+
+  .audit-row .status-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 @media (max-width: 640px) {
-  .header-inner,
+  .header-inner {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .main-container {
-    padding-left: 14px;
-    padding-right: 14px;
+    padding: 14px;
   }
 
   .brand-divider,
-  .brand-subtitle,
-  #btn-toggle-sound {
+  .brand-subtitle {
     display: none;
+  }
+
+  .header-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .clock-pill {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .start-layout {
+    gap: 24px;
+    padding: 4px 0;
+  }
+
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-cta-group .btn {
+    width: 100%;
+  }
+
+  .hero-meta-strip {
+    gap: 8px 14px;
+  }
+
+  .ticket-queue-section {
+    padding: 14px 16px;
+  }
+
+  .ticket-big-number {
+    font-size: 30px;
+  }
+
+  .ticket-tear-line {
+    margin: 0 16px;
+  }
+
+  .ticket-tear-line::before {
+    left: -25px;
+  }
+
+  .ticket-tear-line::after {
+    right: -25px;
+  }
+
+  .ticket-metrics-section {
+    padding: 14px 16px 16px;
+  }
+
+  .hud-bar {
+    padding: 12px 14px;
   }
 
   .hud-metrics-grid,
   .delta-strip {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .panel-strip,
+  .panel-footer {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .panel-body,
+  .doc-sheet,
+  .transcript-section,
+  .visitor-section {
+    padding: 14px;
+  }
+
+  .queue-board {
+    padding: 12px 14px;
+  }
+
+  .window-tabs {
+    padding: 0 14px;
+    gap: 14px;
+    overflow-x: auto;
+  }
+
+  .window-tab {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .visitor-section {
+    gap: 12px;
+  }
+
+  .visitor-avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .option-card {
+    padding: 12px 14px;
+    min-height: 48px;
+  }
+
+  .option-text {
+    font-size: 13px;
   }
 
   .doc-field-row {
     grid-template-columns: 1fr;
     gap: 3px;
+  }
+
+  .report-summary-card {
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .report-predicate-title {
+    font-size: 24px;
+  }
+
+  .report-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-actions .btn {
+    width: 100%;
+  }
+
+  .audit-row {
+    grid-template-columns: 68px 1fr;
+    gap: 8px 10px;
+    padding: 12px 14px;
+  }
+
+  .audit-deltas {
+    white-space: normal;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-body {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .modal-status-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .delta-strip {
+    gap: 0;
   }
 
   .delta-cell {
@@ -1624,11 +1803,27 @@ body {
   }
 
   .modal-footer {
-    justify-content: flex-end;
+    padding: 12px 16px;
+    justify-content: stretch;
+  }
+
+  #btn-next-case {
+    width: 100%;
   }
 
   .modal-enter-hint {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
